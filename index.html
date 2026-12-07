@@ -52,6 +52,75 @@
 </head>
 <body class="bg-washi text-sumi font-sans antialiased min-h-screen flex flex-col selection:bg-matcha/20 selection:text-sumi">
 
+    <!-- 登入畫面遮罩（未登入時顯示） -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-washi">
+        <div class="w-full max-w-md bg-kinari rounded-2xl shadow-sm border border-suna p-6 sm:p-8 space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-ai text-kinari flex items-center justify-center shadow-sm mx-auto">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-serif font-bold text-sumi tracking-wide">日和排班表</h1>
+                <p class="text-xs text-nezumi tracking-wide">請輸入您的帳號與密碼登入系統</p>
+            </div>
+
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label for="loginId" class="block text-sm font-medium text-sumi mb-1.5">登入帳號（ID）</label>
+                    <input
+                        type="text"
+                        id="loginId"
+                        autocomplete="username"
+                        placeholder="請輸入帳號 ID"
+                        required
+                        class="w-full rounded-xl border border-suna bg-washi/40 px-3.5 py-2.5 text-sm text-sumi placeholder:text-nezumi/60 focus:bg-kinari focus:outline-none focus:ring-2 focus:ring-ai/40 focus:border-ai transition"
+                    >
+                </div>
+                <div>
+                    <label for="loginPassword" class="block text-sm font-medium text-sumi mb-1.5">登入密碼</label>
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        autocomplete="current-password"
+                        placeholder="請輸入密碼"
+                        required
+                        class="w-full rounded-xl border border-suna bg-washi/40 px-3.5 py-2.5 text-sm text-sumi placeholder:text-nezumi/60 focus:bg-kinari focus:outline-none focus:ring-2 focus:ring-ai/40 focus:border-ai transition"
+                    >
+                </div>
+
+                <div id="loginErrorMsg" class="hidden rounded-xl bg-kaki-light border border-kaki/30 px-3.5 py-2.5 text-xs font-medium text-kaki"></div>
+
+                <button
+                    type="submit"
+                    class="w-full py-3 px-4 bg-ai hover:bg-ai-dark active:scale-[0.99] text-kinari font-medium rounded-xl shadow-xs transition tracking-wide"
+                >
+                    登入系統
+                </button>
+            </form>
+
+            <!-- 預設測試帳號提示 -->
+            <div class="rounded-xl bg-washi/80 border border-suna/80 p-3.5 text-xs text-nezumi space-y-1.5">
+                <p class="font-semibold text-sumi">預設測試帳號：</p>
+                <div class="flex items-center justify-between">
+                    <span>管理員（可檢視帳號密碼表）</span>
+                    <span class="font-mono text-ai-dark">admin / admin123</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>一般人員（佐藤花子）</span>
+                    <span class="font-mono text-ai-dark">user01 / 1234</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>一般人員（田中太郎）</span>
+                    <span class="font-mono text-ai-dark">user02 / 1234</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主系統容器（登入後顯示） -->
+    <div id="appContainer" class="hidden min-h-screen flex flex-col">
+
     <!-- 頂部導覽列 -->
     <header class="bg-kinari/95 backdrop-blur-sm border-b border-suna sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -70,6 +139,13 @@
 
             <!-- 月份切換與功能按鈕 -->
             <div class="flex flex-wrap items-center gap-2">
+                <!-- 目前登入者資訊 -->
+                <div class="inline-flex items-center gap-2 bg-washi border border-suna rounded-xl px-3 py-1.5 text-xs">
+                    <span class="w-2 h-2 rounded-full bg-matcha"></span>
+                    <span id="currentUserDisplay" class="font-semibold text-sumi"></span>
+                    <span id="currentUserRoleBadge" class="hidden px-1.5 py-0.5 rounded-md bg-kitsune-light text-kitsune font-semibold text-[11px]">管理員</span>
+                </div>
+
                 <div class="inline-flex items-center bg-washi rounded-xl p-1 border border-suna">
                     <button id="prevMonthBtn" type="button" class="p-2 rounded-lg hover:bg-kinari hover:shadow-xs text-nezumi hover:text-sumi transition" title="上個月">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
@@ -85,6 +161,12 @@
                 <button id="exportCsvBtn" type="button" class="px-3.5 py-2 text-sm font-medium bg-matcha text-kinari rounded-xl hover:bg-matcha-dark transition shadow-xs flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                     <span>匯出本月 CSV</span>
+                </button>
+                <button id="jumpAdminBtn" type="button" class="hidden px-3.5 py-2 text-sm font-medium bg-kitsune-light border border-kitsune/30 text-kitsune rounded-xl hover:bg-kitsune hover:text-kinari transition">
+                    帳號總表
+                </button>
+                <button id="logoutBtn" type="button" class="px-3.5 py-2 text-sm font-medium bg-kaki-light border border-kaki/30 text-kaki rounded-xl hover:bg-kaki hover:text-kinari transition">
+                    登出
                 </button>
             </div>
         </div>
@@ -107,9 +189,12 @@
                 </div>
 
                 <form id="shiftForm" class="space-y-4">
-                    <!-- 姓名輸入 -->
+                    <!-- 姓名輸入（登入後自動帶入） -->
                     <div>
-                        <label for="employeeName" class="block text-sm font-medium text-sumi mb-1.5">人員姓名 <span class="text-kaki">*</span></label>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="employeeName" class="block text-sm font-medium text-sumi">人員姓名 <span class="text-kaki">*</span></label>
+                            <span id="employeeNameHint" class="text-[11px] text-matcha font-medium">已自動帶入登入者</span>
+                        </div>
                         <input
                             type="text"
                             id="employeeName"
@@ -285,12 +370,73 @@
                 </div>
             </div>
         </section>
+
+        <!-- 管理員專區：登入者 ID 與密碼記錄總表（僅管理員可見） -->
+        <section id="adminUsersSection" class="hidden bg-kinari rounded-2xl shadow-xs border border-suna p-5 sm:p-6 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-suna/70 pb-4">
+                <div>
+                    <h2 class="text-lg font-serif font-bold text-sumi flex items-center gap-2.5">
+                        <span class="w-1.5 h-5 bg-kaki rounded-full"></span>
+                        管理員專區｜登入者帳號與密碼總表
+                    </h2>
+                    <p class="text-xs text-nezumi mt-1">僅限管理員檢視與維護，完整記錄所有人員的登入 ID、姓名與密碼</p>
+                </div>
+                <span id="userCountBadge" class="self-start sm:self-auto text-xs font-semibold text-kitsune bg-kitsune-light border border-kitsune/25 px-3 py-1 rounded-full">
+                    共 0 位帳號
+                </span>
+            </div>
+
+            <!-- 新增帳號表單 -->
+            <form id="addUserForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 p-4 rounded-xl bg-washi/60 border border-suna/80 items-end">
+                <div>
+                    <label for="newUserId" class="block text-xs font-medium text-sumi mb-1">登入 ID <span class="text-kaki">*</span></label>
+                    <input type="text" id="newUserId" placeholder="例如：user03" required class="w-full rounded-xl border border-suna bg-kinari px-3 py-2 text-sm text-sumi focus:outline-none focus:ring-2 focus:ring-ai/40">
+                </div>
+                <div>
+                    <label for="newUserName" class="block text-xs font-medium text-sumi mb-1">人員姓名 <span class="text-kaki">*</span></label>
+                    <input type="text" id="newUserName" placeholder="例如：鈴木一郎" required class="w-full rounded-xl border border-suna bg-kinari px-3 py-2 text-sm text-sumi focus:outline-none focus:ring-2 focus:ring-ai/40">
+                </div>
+                <div>
+                    <label for="newUserPassword" class="block text-xs font-medium text-sumi mb-1">登入密碼 <span class="text-kaki">*</span></label>
+                    <input type="text" id="newUserPassword" placeholder="設定密碼" required class="w-full rounded-xl border border-suna bg-kinari px-3 py-2 text-sm text-sumi focus:outline-none focus:ring-2 focus:ring-ai/40">
+                </div>
+                <div>
+                    <label for="newUserRole" class="block text-xs font-medium text-sumi mb-1">權限角色</label>
+                    <select id="newUserRole" class="w-full rounded-xl border border-suna bg-kinari px-3 py-2 text-sm text-sumi focus:outline-none focus:ring-2 focus:ring-ai/40">
+                        <option value="user">一般人員</option>
+                        <option value="admin">管理員</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-2 px-4 bg-ai hover:bg-ai-dark text-kinari text-sm font-medium rounded-xl transition shadow-xs">
+                    新增帳號
+                </button>
+            </form>
+
+            <!-- 帳號與密碼記錄表 -->
+            <div class="overflow-x-auto rounded-xl border border-suna">
+                <table class="min-w-full divide-y divide-suna text-sm text-left">
+                    <thead class="bg-washi/80 text-nezumi font-medium">
+                        <tr>
+                            <th class="px-4 py-3 whitespace-nowrap">登入 ID</th>
+                            <th class="px-4 py-3 whitespace-nowrap">人員姓名</th>
+                            <th class="px-4 py-3 whitespace-nowrap">登入密碼</th>
+                            <th class="px-4 py-3 whitespace-nowrap">權限角色</th>
+                            <th class="px-4 py-3 whitespace-nowrap text-center">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersTableBody" class="divide-y divide-suna/60 bg-kinari">
+                        <!-- 由 JS 動態渲染帳號密碼列表 -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </main>
 
     <!-- 頁尾 -->
     <footer class="py-6 text-center text-xs text-nezumi/80 tracking-wide">
-        排班資料自動儲存於瀏覽器本機空間（LocalStorage）
+        排班與帳號資料自動儲存於瀏覽器本機空間（LocalStorage）
     </footer>
+    </div><!-- /#appContainer -->
 
     <!-- 自訂提示訊息 Toast 容器（取代 alert） -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
@@ -357,6 +503,14 @@
 
             // 儲存於 LocalStorage 的鍵值
             const STORAGE_KEY = 'shift_scheduler_records_v1';
+            const USERS_STORAGE_KEY = 'shift_scheduler_users_v1';
+
+            // 預設帳號名單（首次啟動時建立，方便管理員與一般人員直接測試）
+            const DEFAULT_USERS = [
+                { id: 'admin', name: '系統管理員', password: 'admin123', role: 'admin' },
+                { id: 'user01', name: '佐藤花子', password: '1234', role: 'user' },
+                { id: 'user02', name: '田中太郎', password: '1234', role: 'user' }
+            ];
 
             // 日系傳統和色調色盤（依據姓名雜湊分配固定柔和色系，提升月曆辨識度）
             const COLOR_PALETTE = [
@@ -380,11 +534,25 @@
                 selectedDate: formatDateISO(today),
                 activeDetailDate: null,         // 目前開啟「當日詳情彈跳視窗」的日期
                 filterEmployee: 'ALL',
+                currentUser: null,              // 目前登入的使用者物件 { id, name, password, role }
+                users: [],                      // 所有帳號清單
                 shifts: [] // { id, name, date (YYYY-MM-DD), startHour (0-23), endHour (1-24), note }
             };
 
             // DOM 元素參照
             const els = {
+                // 登入與主畫面容器
+                loginScreen: document.getElementById('loginScreen'),
+                loginForm: document.getElementById('loginForm'),
+                loginId: document.getElementById('loginId'),
+                loginPassword: document.getElementById('loginPassword'),
+                loginErrorMsg: document.getElementById('loginErrorMsg'),
+                appContainer: document.getElementById('appContainer'),
+                currentUserDisplay: document.getElementById('currentUserDisplay'),
+                currentUserRoleBadge: document.getElementById('currentUserRoleBadge'),
+                jumpAdminBtn: document.getElementById('jumpAdminBtn'),
+                logoutBtn: document.getElementById('logoutBtn'),
+                // 導覽列與表單
                 prevMonthBtn: document.getElementById('prevMonthBtn'),
                 nextMonthBtn: document.getElementById('nextMonthBtn'),
                 todayBtn: document.getElementById('todayBtn'),
@@ -394,6 +562,7 @@
                 formSection: document.getElementById('formSection'),
                 shiftForm: document.getElementById('shiftForm'),
                 employeeName: document.getElementById('employeeName'),
+                employeeNameHint: document.getElementById('employeeNameHint'),
                 employeeSuggestions: document.getElementById('employeeSuggestions'),
                 shiftDate: document.getElementById('shiftDate'),
                 startHour: document.getElementById('startHour'),
@@ -421,7 +590,16 @@
                 modalTitle: document.getElementById('modalTitle'),
                 modalBody: document.getElementById('modalBody'),
                 modalCancelBtn: document.getElementById('modalCancelBtn'),
-                modalConfirmBtn: document.getElementById('modalConfirmBtn')
+                modalConfirmBtn: document.getElementById('modalConfirmBtn'),
+                // 管理員帳號密碼總表
+                adminUsersSection: document.getElementById('adminUsersSection'),
+                userCountBadge: document.getElementById('userCountBadge'),
+                addUserForm: document.getElementById('addUserForm'),
+                newUserId: document.getElementById('newUserId'),
+                newUserName: document.getElementById('newUserName'),
+                newUserPassword: document.getElementById('newUserPassword'),
+                newUserRole: document.getElementById('newUserRole'),
+                adminUsersTableBody: document.getElementById('adminUsersTableBody')
             };
 
             // 儲存目前確認對話框的回呼函式
@@ -527,6 +705,200 @@
                     console.error('儲存排班資料失敗:', err);
                     showToast('瀏覽器儲存空間不足，無法自動存檔', 'error');
                 }
+            }
+
+            /** 讀取帳號資料（若無資料則寫入預設帳號） */
+            function loadUsers() {
+                try {
+                    const raw = localStorage.getItem(USERS_STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            state.users = parsed;
+                            return;
+                        }
+                    }
+                    state.users = DEFAULT_USERS.map(u => ({ ...u }));
+                    saveUsers();
+                } catch (err) {
+                    console.error('讀取帳號資料失敗:', err);
+                    state.users = DEFAULT_USERS.map(u => ({ ...u }));
+                }
+            }
+
+            /** 儲存帳號資料至 LocalStorage */
+            function saveUsers() {
+                try {
+                    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(state.users));
+                } catch (err) {
+                    console.error('儲存帳號資料失敗:', err);
+                    showToast('瀏覽器儲存空間不足，無法儲存帳號資料', 'error');
+                }
+            }
+
+            // ==========================================
+            // 登入、登出與管理員帳號表邏輯
+            // ==========================================
+
+            /** 處理使用者登入驗證 */
+            function handleLogin(event) {
+                event.preventDefault();
+                const inputId = els.loginId.value.trim();
+                const inputPwd = els.loginPassword.value;
+
+                const matchedUser = state.users.find(u => u.id === inputId && u.password === inputPwd);
+                if (!matchedUser) {
+                    els.loginErrorMsg.textContent = '帳號或密碼不正確，請重新確認。';
+                    els.loginErrorMsg.classList.remove('hidden');
+                    els.loginPassword.value = '';
+                    els.loginPassword.focus();
+                    return;
+                }
+
+                els.loginErrorMsg.classList.add('hidden');
+                state.currentUser = matchedUser;
+
+                // 切換至主畫面
+                els.loginScreen.classList.add('hidden');
+                els.appContainer.classList.remove('hidden');
+
+                // 套用登入者身分與自動帶入姓名
+                applyLoggedInUserUI();
+                renderAll();
+                showToast(`歡迎回來，${matchedUser.name}！`, 'success');
+            }
+
+            /** 處理登出 */
+            function handleLogout() {
+                state.currentUser = null;
+                closeDayDetailModal();
+                closeConfirmModal();
+
+                els.appContainer.classList.add('hidden');
+                els.loginScreen.classList.remove('hidden');
+                els.loginForm.reset();
+                els.loginErrorMsg.classList.add('hidden');
+                els.loginId.focus();
+            }
+
+            /** 依據目前登入者更新介面權限與姓名自動帶入 */
+            function applyLoggedInUserUI() {
+                const user = state.currentUser;
+                if (!user) return;
+
+                els.currentUserDisplay.textContent = `${user.name} (${user.id})`;
+                // 自動帶入登入者的姓名至排班表單
+                els.employeeName.value = user.name;
+
+                if (user.role === 'admin') {
+                    els.currentUserRoleBadge.classList.remove('hidden');
+                    els.jumpAdminBtn.classList.remove('hidden');
+                    els.adminUsersSection.classList.remove('hidden');
+                    // 管理員自動帶入自身姓名，同時保留自由編輯以替他人排班的彈性
+                    els.employeeName.readOnly = false;
+                    els.employeeName.classList.remove('bg-washi', 'cursor-not-allowed', 'text-nezumi');
+                    els.employeeNameHint.textContent = '已帶入登入者（管理員可編輯）';
+                    renderAdminUsersTable();
+                } else {
+                    els.currentUserRoleBadge.classList.add('hidden');
+                    els.jumpAdminBtn.classList.add('hidden');
+                    els.adminUsersSection.classList.add('hidden');
+                    // 一般人員自動帶入並鎖定姓名欄位
+                    els.employeeName.readOnly = true;
+                    els.employeeName.classList.add('bg-washi', 'cursor-not-allowed', 'text-nezumi');
+                    els.employeeNameHint.textContent = '已自動帶入登入者姓名';
+                }
+            }
+
+            /** 渲染管理員專用的登入者 ID 與密碼總表 */
+            function renderAdminUsersTable() {
+                if (!state.currentUser || state.currentUser.role !== 'admin') return;
+
+                els.userCountBadge.textContent = `共 ${state.users.length} 位帳號`;
+
+                els.adminUsersTableBody.innerHTML = state.users.map(u => {
+                    const isSelf = state.currentUser && u.id === state.currentUser.id;
+                    const roleBadge = u.role === 'admin'
+                        ? '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-kitsune-light text-kitsune border border-kitsune/25">管理員</span>'
+                        : '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-ai-light text-ai-dark border border-ai/20">一般人員</span>';
+
+                    const actionHtml = isSelf
+                        ? '<span class="text-xs text-nezumi/70">目前登入中</span>'
+                        : `<button type="button" data-delete-user-id="${escapeHtml(u.id)}" class="admin-delete-user-btn px-2.5 py-1 text-xs font-medium text-kaki hover:bg-kaki-light rounded-lg transition">刪除</button>`;
+
+                    return `
+                        <tr class="hover:bg-washi/60 transition">
+                            <td class="px-4 py-3 whitespace-nowrap font-mono font-semibold text-sumi">${escapeHtml(u.id)}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sumi font-medium">${escapeHtml(u.name)}</td>
+                            <td class="px-4 py-3 whitespace-nowrap font-mono text-ai-dark">${escapeHtml(u.password)}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">${roleBadge}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-center">${actionHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                // 綁定刪除帳號按鈕
+                els.adminUsersTableBody.querySelectorAll('.admin-delete-user-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const targetId = btn.getAttribute('data-delete-user-id');
+                        requestDeleteUser(targetId);
+                    });
+                });
+            }
+
+            /** 管理員新增使用者帳號 */
+            function handleAddUser(event) {
+                event.preventDefault();
+                if (!state.currentUser || state.currentUser.role !== 'admin') return;
+
+                const id = els.newUserId.value.trim();
+                const name = els.newUserName.value.trim();
+                const password = els.newUserPassword.value.trim();
+                const role = els.newUserRole.value;
+
+                if (!id || !name || !password) {
+                    showToast('請完整填寫登入 ID、姓名與密碼', 'error');
+                    return;
+                }
+
+                if (state.users.some(u => u.id === id)) {
+                    showToast(`登入 ID「${id}」已存在，請使用其他 ID`, 'error');
+                    els.newUserId.focus();
+                    return;
+                }
+
+                state.users.push({ id, name, password, role });
+                saveUsers();
+                els.addUserForm.reset();
+                renderAdminUsersTable();
+                updateEmployeeSuggestions();
+                showToast(`已新增帳號：${name} (${id})`, 'success');
+            }
+
+            /** 管理員刪除使用者帳號（需經確認） */
+            function requestDeleteUser(userId) {
+                const target = state.users.find(u => u.id === userId);
+                if (!target) return;
+
+                openConfirmModal({
+                    title: '刪除使用者帳號',
+                    htmlContent: `
+                        確定要刪除以下帳號嗎？刪除後該人員將無法再登入系統。
+                        <div class="mt-3 p-3.5 rounded-xl bg-washi border border-suna text-sumi space-y-1 text-xs sm:text-sm">
+                            <div><span class="text-nezumi">登入 ID：</span><span class="font-mono font-semibold">${escapeHtml(target.id)}</span></div>
+                            <div><span class="text-nezumi">人員姓名：</span><span class="font-semibold">${escapeHtml(target.name)}</span></div>
+                            <div><span class="text-nezumi">權限角色：</span>${target.role === 'admin' ? '管理員' : '一般人員'}</div>
+                        </div>
+                    `,
+                    confirmText: '確認刪除',
+                    onConfirm: () => {
+                        state.users = state.users.filter(u => u.id !== userId);
+                        saveUsers();
+                        renderAdminUsersTable();
+                        updateEmployeeSuggestions();
+                        showToast(`已刪除帳號 ${target.id}`, 'info');
+                    }
+                });
             }
 
             // ==========================================
@@ -894,7 +1266,11 @@
 
             /** 更新姓名自動補全清單與人員篩選下拉選單 */
             function updateEmployeeSuggestions() {
-                const allNames = Array.from(new Set(state.shifts.map(s => s.name))).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+                const nameSet = new Set([
+                    ...state.shifts.map(s => s.name),
+                    ...state.users.map(u => u.name)
+                ]);
+                const allNames = Array.from(nameSet).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
                 els.employeeSuggestions.innerHTML = allNames
                     .map(name => `<option value="${escapeHtml(name)}"></option>`)
                     .join('');
@@ -1150,6 +1526,16 @@
             // ==========================================
 
             function bindEvents() {
+                // 登入與登出
+                els.loginForm.addEventListener('submit', handleLogin);
+                els.logoutBtn.addEventListener('click', handleLogout);
+                els.jumpAdminBtn.addEventListener('click', () => {
+                    els.adminUsersSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+
+                // 管理員新增帳號
+                els.addUserForm.addEventListener('submit', handleAddUser);
+
                 // 表單送出
                 els.shiftForm.addEventListener('submit', handleAddShift);
 
@@ -1217,7 +1603,13 @@
                     }
                     closeDayDetailModal();
                     els.formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    setTimeout(() => els.employeeName.focus(), 300);
+                    setTimeout(() => {
+                        if (els.employeeName.readOnly) {
+                            els.startHour.focus();
+                        } else {
+                            els.employeeName.focus();
+                        }
+                    }, 300);
                 });
 
                 // 確認刪除視窗按鈕事件
@@ -1251,9 +1643,10 @@
             function init() {
                 initHourSelectors();
                 els.shiftDate.value = state.selectedDate;
+                loadUsers();
                 loadShifts();
                 bindEvents();
-                renderAll();
+                els.loginId.focus();
             }
 
             // 啟動系統
